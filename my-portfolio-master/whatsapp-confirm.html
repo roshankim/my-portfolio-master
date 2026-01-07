@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WhatsApp Confirmation</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        line-height: 1.4;
+        margin: 0;
+        padding: 24px;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+      }
+
+      .card {
+        width: min(720px, 100%);
+        border: 1px solid rgba(127, 127, 127, 0.35);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .muted {
+        opacity: 0.75;
+      }
+
+      .row {
+        margin-top: 12px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      a.button,
+      button.button {
+        appearance: none;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        background: #25d366;
+        color: #0b1a10;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Opening WhatsApp…</h1>
+      <p class="muted">
+        If nothing happens, use the button below.
+      </p>
+      <div class="row">
+        <a id="openLink" class="button" href="#">Open WhatsApp</a>
+      </div>
+
+      <hr style="margin: 18px 0; opacity: 0.35" />
+
+      <p class="muted" style="margin: 0">
+        Integration note: redirect users here after login, e.g.
+        <code>whatsapp-confirm.html?email=user%40example.com&username=alice</code>
+      </p>
+    </main>
+
+    <script>
+      // Set your WhatsApp number here (international format, digits only).
+      // Example (US): 15551234567
+      // You can also override via URL: whatsapp-confirm.html?phone=15551234567
+      const DEFAULT_WHATSAPP_NUMBER = "";
+
+      function getParam(name) {
+        return new URLSearchParams(window.location.search).get(name) || "";
+      }
+
+      function cleanWhatsAppNumber(input) {
+        // Allow + but ultimately send digits only.
+        return String(input).replace(/\D/g, "");
+      }
+
+      function buildWhatsAppUrl(number, text) {
+        const base = `https://wa.me/${encodeURIComponent(number)}`;
+        const query = `?text=${encodeURIComponent(text)}`;
+        return base + query;
+      }
+
+      const email = getParam("email") || getParam("mail");
+      const username = getParam("username") || getParam("user") || getParam("name");
+
+      // Optional override: whatsapp-confirm.html?phone=15551234567
+      const phoneParam = getParam("phone") || getParam("to") || getParam("wa");
+      const whatsappNumber = cleanWhatsAppNumber(phoneParam || DEFAULT_WHATSAPP_NUMBER);
+
+      const timestamp = new Date().toISOString();
+      const messageLines = [
+        "Login confirmation request",
+        username ? `Username: ${username}` : null,
+        email ? `Email: ${email}` : null,
+        `Time: ${timestamp}`,
+        "Reply CONFIRM or DENY",
+      ].filter(Boolean);
+
+      const message = messageLines.join("\n");
+      const openLink = document.getElementById("openLink");
+      openLink.rel = "noopener";
+
+      if (!whatsappNumber) {
+        document.querySelector("h1").textContent = "WhatsApp number not configured";
+        document.querySelector(".muted").innerHTML =
+          'Set <code>DEFAULT_WHATSAPP_NUMBER</code> in this file or pass <code>?phone=</code> in the URL.';
+        openLink.textContent = "Missing WhatsApp number";
+        openLink.removeAttribute("href");
+        openLink.style.background = "#999";
+        openLink.style.color = "#111";
+      } else {
+        const url = buildWhatsAppUrl(whatsappNumber, message);
+        openLink.href = url;
+
+        // Redirect quickly but keep a visible fallback.
+        // Some browsers may require a user gesture; the button above helps.
+        setTimeout(() => {
+          window.location.href = url;
+        }, 400);
+      }
+    </script>
+  </body>
+</html>

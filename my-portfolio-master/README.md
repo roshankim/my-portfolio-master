@@ -26,6 +26,7 @@ A modern, responsive portfolio website built with HTML, CSS, and JavaScript show
 my-portfolio/
 ├── index.html          # Main entry point
 ├── cv.html            # CV template
+├── whatsapp-confirm.html # WhatsApp login confirmation redirect
 ├── css/
 │   ├── styles.css     # Main stylesheet
 │   └── cv-styles.css  # CV specific styles
@@ -94,6 +95,19 @@ cd my-portfolio
    - Location information
 
 ## Customization
+
+## WhatsApp Login Confirmation
+
+This repo includes a simple standalone page that can be used as a post-login redirect
+to open WhatsApp with a prefilled message containing the user's email/username.
+
+- File: `whatsapp-confirm.html`
+- Configure your number by setting `DEFAULT_WHATSAPP_NUMBER` inside the file (digits only, international format)
+  - Or pass it at runtime: `whatsapp-confirm.html?phone=15551234567&email=user%40example.com&username=alice`
+
+Example redirect URL:
+
+`whatsapp-confirm.html?email=user%40example.com&username=alice`
 
 ### Colors
 Main color scheme variables in `styles.css`:
